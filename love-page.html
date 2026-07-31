@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Question For You</title>
+<style>
+  :root{
+    --ink: #3a0d14;
+    --rose-deep: #6b0f1a;
+    --rose: #a5192b;
+    --rose-bright: #e8354a;
+    --pink: #ff7a93;
+    --pink-soft: #ffc2cf;
+    --blush: #fff0f2;
+    --gold: #f6c85f;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+
+  body{
+    background: radial-gradient(120% 120% at 50% 0%, #ff4d63 0%, #c4102b 38%, #6b0f1a 78%, #2c0509 100%);
+    position:relative;
+  }
+
+  /* ---------- ambient floating hearts (background, always on) ---------- */
+  .ambient-heart{
+    position:absolute;
+    bottom:-10%;
+    font-size: 22px;
+    opacity:0.55;
+    color: var(--pink-soft);
+    animation: floatUp linear infinite;
+    pointer-events:none;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,0.25));
+  }
+
+  @keyframes floatUp{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.6; }
+    100%{ transform: translateY(-115vh) translateX(var(--drift,20px)) rotate(360deg); opacity:0; }
+  }
+
+  /* ---------- PAGE 1 ---------- */
+  #page1{
+    position:relative;
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    z-index:5;
+  }
+
+  .frame{
+    padding: 46px 40px 54px;
+    border-radius: 28px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.35);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 20px 60px rgba(43,4,9,0.55);
+    max-width: 90vw;
+  }
+
+  .eyebrow{
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--pink-soft);
+    font-family: Georgia, serif;
+    margin-bottom: 14px;
+    opacity:0.85;
+  }
+
+  .beating-heart{
+    font-size: 54px;
+    animation: beat 1.05s ease-in-out infinite;
+    display:inline-block;
+    margin-bottom: 6px;
+    filter: drop-shadow(0 6px 18px rgba(255,90,110,0.6));
+  }
+
+  @keyframes beat{
+    0%, 100%{ transform: scale(1); }
+    25%{ transform: scale(1.15); }
+    40%{ transform: scale(0.98); }
+    60%{ transform: scale(1.1); }
+  }
+
+  h1{
+    font-size: clamp(32px, 6vw, 58px);
+    font-weight: 600;
+    color: #fff;
+    margin: 10px 0 6px;
+    text-shadow: 0 4px 30px rgba(0,0,0,0.35);
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
+  .sub{
+    color: var(--pink-soft);
+    font-size: clamp(15px, 2.2vw, 19px);
+    margin-bottom: 40px;
+    font-style: italic;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-row{
+    position: relative;
+    display:flex;
+    gap: 26px;
+    justify-content:center;
+    align-items:center;
+    min-height: 90px;
+  }
+
+  button{
+    font-family: Georgia, serif;
+    font-size: 19px;
+    letter-spacing: 0.03em;
+    padding: 16px 40px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  #yesBtn{
+    background: linear-gradient(135deg, #ff8fa3, #e8354a 55%, #a5192b);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(232,53,74,0.55), inset 0 1px 0 rgba(255,255,255,0.4);
+    animation: pulseYes 1.8s ease-in-out infinite;
+  }
+  #yesBtn:hover{
+    transform: translateY(-3px) scale(1.06);
+    box-shadow: 0 16px 40px rgba(232,53,74,0.7);
+  }
+
+  @keyframes pulseYes{
+    0%,100%{ box-shadow: 0 10px 30px rgba(232,53,74,0.55), inset 0 1px 0 rgba(255,255,255,0.4); }
+    50%{ box-shadow: 0 10px 44px rgba(255,143,163,0.85), inset 0 1px 0 rgba(255,255,255,0.5); }
+  }
+
+  #noBtn{
+    background: rgba(255,255,255,0.85);
+    color: var(--rose-deep);
+    font-weight: 600;
+    position: fixed;
+    z-index: 50;
+  }
+
+  .hint{
+    margin-top: 34px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.06em;
+  }
+
+  /* ---------- PAGE 2 ---------- */
+  #page2{
+    display:none;
+    position:relative;
+    width:100%;
+    height:100%;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    flex-direction:column;
+    z-index:5;
+    background: radial-gradient(120% 120% at 50% 10%, #ff5f76 0%, #c4102b 45%, #55090f 85%, #240407 100%);
+  }
+
+  #page2 .content{
+    max-width: 720px;
+    padding: 0 24px;
+  }
+
+  #page2 h1{
+    font-size: clamp(30px, 6vw, 56px);
+    color: #fff;
+    margin-bottom: 14px;
+  }
+
+  #page2 p{
+    color: var(--pink-soft);
+    font-size: clamp(16px, 2.3vw, 20px);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .heart-loader{
+    font-size: 60px;
+    animation: beat 1s ease-in-out infinite;
+    margin-bottom: 18px;
+  }
+
+  /* ---------- shower particles (page 2) ---------- */
+  .shower-item{
+    position:fixed;
+    top:-60px;
+    z-index: 40;
+    pointer-events:none;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes fall{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); }
+    100%{ transform: translateY(110vh) translateX(var(--sway, 40px)) rotate(380deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ambient background hearts -->
+<div id="ambientLayer"></div>
+
+<!-- PAGE 1 -->
+<div id="page1">
+  <div class="frame">
+    <div class="eyebrow">A question, just for you</div>
+    <div class="beating-heart">❤️</div>
+    <h1>Do you love me?</h1>
+    <div class="sub">Take your time... or don't. There's only one honest answer anyway. 😉</div>
+
+    <div class="btn-row">
+      <button id="yesBtn" onclick="showPage2()">Yes, I do 💗</button>
+      <button id="noBtn">No</button>
+    </div>
+
+    <div class="hint">psst — that "no" button is a little shy</div>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2">
+  <div class="content">
+    <div class="heart-loader">💖</div>
+    <h1>I knew it.</h1>
+    <p>Every heart falling right now is one more reason I'm the luckiest person to call you mine.<br>Happy forever, my love.</p>
+  </div>
+</div>
+
+<script>
+  /* ---------- ambient floating hearts on page 1 background ---------- */
+  const ambientLayer = document.getElementById('ambientLayer');
+  const ambientSymbols = ['❤️','💗','💕','💓'];
+  function spawnAmbient(){
+    const el = document.createElement('div');
+    el.className = 'ambient-heart';
+    el.textContent = ambientSymbols[Math.floor(Math.random()*ambientSymbols.length)];
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.setProperty('--drift', (Math.random()*140-70) + 'px');
+    el.style.fontSize = (16 + Math.random()*22) + 'px';
+    const dur = 7 + Math.random()*6;
+    el.style.animationDuration = dur + 's';
+    ambientLayer.appendChild(el);
+    setTimeout(()=> el.remove(), dur*1000);
+  }
+  setInterval(spawnAmbient, 350);
+  for(let i=0;i<12;i++) setTimeout(spawnAmbient, i*150);
+
+  /* ---------- the shy, dodging "No" button ---------- */
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+
+  function placeNoNear(){
+    // initial placement roughly next to Yes button
+    const rect = yesBtn.getBoundingClientRect();
+    noBtn.style.left = (rect.right + 24) + 'px';
+    noBtn.style.top = rect.top + 'px';
+  }
+
+  function randomPosition(avoidX, avoidY){
+    const btnW = noBtn.offsetWidth || 140;
+    const btnH = noBtn.offsetHeight || 56;
+    const margin = 20;
+    let x, y, dist;
+    let tries = 0;
+    do{
+      x = margin + Math.random() * (window.innerWidth - btnW - margin*2);
+      y = margin + Math.random() * (window.innerHeight - btnH - margin*2);
+      const dx = x - avoidX, dy = y - avoidY;
+      dist = Math.sqrt(dx*dx + dy*dy);
+      tries++;
+    } while(dist < 250 && tries < 20);
+    return {x, y};
+  }
+
+  function fleeFrom(clientX, clientY){
+    const pos = randomPosition(clientX, clientY);
+    noBtn.style.left = pos.x + 'px';
+    noBtn.style.top = pos.y + 'px';
+  }
+
+  // desktop: flee on hover / mouse approach
+  noBtn.addEventListener('mouseenter', (e)=>{
+    fleeFrom(e.clientX, e.clientY);
+  });
+  noBtn.addEventListener('mousemove', (e)=>{
+    fleeFrom(e.clientX, e.clientY);
+  });
+
+  // mobile: flee just before a tap registers
+  noBtn.addEventListener('touchstart', (e)=>{
+    e.preventDefault();
+    const t = e.touches[0];
+    fleeFrom(t.clientX, t.clientY);
+  }, {passive:false});
+
+  // absolute safety net: if somehow clicked, still dodge instead of doing anything
+  noBtn.addEventListener('click', (e)=>{
+    e.preventDefault();
+    fleeFrom(e.clientX, e.clientY);
+  });
+
+  // also make it wander a little on its own so it feels alive
+  setInterval(()=>{
+    const rect = noBtn.getBoundingClientRect();
+    fleeFrom(rect.left + rect.width/2, rect.top + rect.height/2);
+  }, 2600);
+
+  window.addEventListener('resize', ()=>{
+    const rect = noBtn.getBoundingClientRect();
+    noBtn.style.left = Math.min(rect.left, window.innerWidth - rect.width - 20) + 'px';
+    noBtn.style.top = Math.min(rect.top, window.innerHeight - rect.height - 20) + 'px';
+  });
+
+  window.addEventListener('load', placeNoNear);
+
+  /* ---------- page transition + celebration shower ---------- */
+  function showPage2(){
+    document.getElementById('page1').style.display = 'none';
+    const p2 = document.getElementById('page2');
+    p2.style.display = 'flex';
+    startShower();
+  }
+
+  const showerSymbols = ['❤️','💖','💕','💗','🌸','🌷','🌹','🎊','🎉'];
+  const paperColors = ['#ff7a93','#f6c85f','#ffffff','#ff4d63','#ffc2cf','#e8354a'];
+
+  function startShower(){
+    setInterval(spawnShowerItem, 90);
+    for(let i=0;i<25;i++) setTimeout(spawnShowerItem, i*40);
+  }
+
+  function spawnShowerItem(){
+    const el = document.createElement('div');
+    el.className = 'shower-item';
+    const isPaper = Math.random() < 0.3;
+
+    if(isPaper){
+      el.style.width = (8 + Math.random()*8) + 'px';
+      el.style.height = (12 + Math.random()*10) + 'px';
+      el.style.background = paperColors[Math.floor(Math.random()*paperColors.length)];
+      el.style.borderRadius = '2px';
+      el.style.opacity = 0.85 + Math.random()*0.15;
+    } else {
+      el.textContent = showerSymbols[Math.floor(Math.random()*showerSymbols.length)];
+      el.style.fontSize = (16 + Math.random()*20) + 'px';
+    }
+
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.setProperty('--sway', (Math.random()*200-100) + 'px');
+    const dur = 4 + Math.random()*4;
+    el.style.animationDuration = dur + 's';
+    document.body.appendChild(el);
+    setTimeout(()=> el.remove(), dur*1000);
+  }
+</script>
+
+</body>
+</html>
